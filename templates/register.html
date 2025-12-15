@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="w3-container w3-padding w3-card-4" 
+     style="max-width:430px; margin:auto; margin-top:40px; font-family: 'Times New Roman', serif;">     
+
+    <form method="POST" action="{{ url_for('register') }}">
+        <p>
+            <label>Email</label>
+            <input class="w3-input" type="email" name="email" required>
+        </p>
+
+        <p>
+            <label>Password</label>
+            <input class="w3-input" type="password" name="password" id="password" required>
+        </p>
+
+        <p>
+            <label>Confirm Password</label>
+            <input class="w3-input" type="password" name="confirm_password" id="confirm_password" required>
+        </p>
+
+        <button type="submit" class="w3-button w3-blue w3-green">Register</button>
+    </form>
+
+    <div class="w3-clear"></div>
+    <p class="w3-small w3-margin-top">Already have an account? <a href="{{ url_for('login') }}">Login here</a></p>
+
+</div>
+
+<script>
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e){
+        const password = document.getElementById('password').value;
+        const confirm = document.getElementById('confirm_password').value;
+        if(password !== confirm){
+            e.preventDefault();
+            alert("Passwords do not match!");
+        }
+    });
+</script>
+
+{% endblock %}

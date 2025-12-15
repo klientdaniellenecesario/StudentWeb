@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static',filename='css/w3.css') }}">
+    <style>
+        html, body {
+            height: 80%;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+			background-color:#FFFFFF;
+        }
+        .content {
+            flex: 1;
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+    <div style="position:sticky; top:0; z-index:100; display:flex; justify-content:space-between; align-items:center; background-color:#CE2029; padding:20px; height:60px;">
+        <h4 style="margin:0; font-size: 25px; font-family: 'Times New Roman', serif; color:white;">Python (19877) 8:00 - 10:30 MW</h4>
+        {% if show_logout %}
+            <a href="{{ url_for('logout') }}" class="w3-button w3-blue">Logout</a>
+        {% elif show_login %}
+            <a href="{{ url_for('login') }}" class="w3-button w3-blue">Login</a>
+        {% endif %}
+    </div>
+
+    <div style="width:100%;">
+        {% block content %}{% endblock %}
+    </div>
+
+    <div class="w3-center" style="padding:40px; background:#FFFFFF; background-color:#FFFFFF; font-family: 'Times New Roman', serif; margin-top:17px;">
+        Copyright &copy; Necesario, Klient Danielle, & Herrera, Rise Kenje 2025
+    </div>
+
+</body>
+
+</html>

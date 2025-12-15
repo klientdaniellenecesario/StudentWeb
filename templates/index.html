@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    /* Camera container stays neutral, just centers content */
+    .camera-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    /* Attendance date styling */
+    #attendance-date {
+        font-size: 18px;
+        color: #ff4d4d; /* subtle red */
+        text-shadow: 0 0 4px rgba(255,77,77,0.5);
+        margin-bottom: 10px;
+    }
+
+    /* Video element futuristic frame */
+    #preview {
+        border-radius: 14px !important;
+        border: 3px solid #ff4d4d; /* soft red border */
+        box-shadow:
+            0 0 8px #ff4d4d,
+            0 0 20px rgba(255,77,77,0.3);
+        width: 600px;
+        max-width: 90vw;
+        height: auto;
+        margin-top: 20px;
+        transition: all 0.25s ease-in-out;
+    }
+
+    /* Hover glow effect */
+    #preview:hover {
+        box-shadow:
+            0 0 15px #ff4d4d,
+            0 0 30px rgba(255,77,77,0.5);
+    }
+</style>
+
+<div class="camera-container">
+
+    <div id="attendance-date"></div>
+
+    <video id="preview"></video>
+
+</div>
+
+<script src="https://rawgit.com/schmich/instascan-builds/master/instascan.min.js"></script>
+<script>
+let scanner = new Instascan.Scanner({ video: document.getElementById('preview') });
+
+scanner.addListener('scan', function (content) {
+    fetch(`/log-attendance/${content}`, { method: 'POST' })
+    .then(response => response.json())
+    .then(data => {
+        showToast(data.message, data.color || 'green');
+
+        if(data.date){
+            document.getElementById('attendance-date').innerText = "Selected Date: " + data.date;
+        }
+
+        setTimeout(() => {
+            window.location.href = `/qr-result/${content}`;
+        }, 1000);
+    })
+    .catch(err => {
+        console.error("Error logging attendance:", err);
+        alert("Error logging attendance.");
+        window.location.href = `/qr-result/${content}`;
+    });
+});
+
+Instascan.Camera.getCameras().then(function (cameras) {
+    if (cameras.length > 0) {
+        scanner.start(cameras[0]);
+    } else {
+        alert('No cameras found');
+    }
+});
+
+function showToast(message, bgColor='green') {
+    let toast = document.createElement('div');
+    toast.innerText = message;
+    toast.style.position = 'fixed';
+    toast.style.bottom = '20px';
+    toast.style.left = '50%';
+    toast.style.transform = 'translateX(-50%)';
+    toast.style.backgroundColor = bgColor;
+    toast.style.color = 'white';
+    toast.style.padding = '10px 20px';
+    toast.style.borderRadius = '5px';
+    toast.style.boxShadow = '0 2px 6px rgba(0,0,0,0.3)';
+    toast.style.zIndex = 1000;
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+        toast.remove();
+    }, 1000);
+}
+
+setInterval(() => {
+    fetch('/get-selected-date')
+    .then(response => response.json())
+    .then(data => {
+        if(data.selected_date){
+            document.getElementById('attendance-date').innerText = "Selected Date: " + data.selected_date;
+        }
+    });
+}, 2000);
+</script>
+
+{% endblock %}

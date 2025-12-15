@@ -1,0 +1,88 @@
+{% extends 'admin.html' %}
+{% block admin_content %}
+
+<div style="display:flex; flex-direction:column; gap:15px;">
+
+    <div style="display:flex; justify-content:flex-end; align-items:center; gap:10px;">
+        <input type="date" id="attendanceDate" class="w3-input" style="width:200px;"
+               value="{{ selected_date if selected_date else '' }}">
+        <button id="openCalendarBtn" class="w3-button w3-blue">Go</button>
+    </div>
+
+    <div class="w3-card-4 w3-padding" style="overflow:auto;">
+        <table class="w3-table w3-bordered w3-striped w3-small" style="width:100%; border-collapse: collapse;">
+            <thead>
+                <tr class="w3-light-grey">
+                    <th>ID</th>
+                    <th>Time In</th>
+                    <th>Name</th>
+                    <th>Course & Section</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if records %}
+                    {% for record in records %}
+                        <tr>
+                            <td>{{ record[0] }}</td>
+                            <td>{{ record[1] }}</td>
+                            <td>{{ record[2] }}</td>
+                            <td>{{ record[3] }}</td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="4" class="w3-center">No attendance records found</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="calendarModal" class="w3-modal" style="padding-top:150px; display:none;">
+  <div class="w3-modal-content w3-round-large w3-padding" style="width:300px;">
+      <span onclick="closeCalendar()" class="w3-button w3-display-topright">&times;</span>
+
+      <h4 class="w3-center">Select Date</h4>
+
+      <input type="date" id="popupCalendar" class="w3-input w3-margin-top"
+             value="{{ selected_date if selected_date else '' }}">
+
+      <button class="w3-button w3-blue w3-margin-top" style="width:100%;" 
+              onclick="applySelectedDate()">
+          Load Attendance
+      </button>
+  </div>
+</div>
+
+<script>
+function openCalendar() {
+    document.getElementById('calendarModal').style.display = 'block';
+}
+
+function closeCalendar() {
+    document.getElementById('calendarModal').style.display = 'none';
+}
+
+function applySelectedDate() {
+    const selected = document.getElementById('popupCalendar').value;
+    if (!selected) return;
+
+    document.getElementById('attendanceDate').value = selected;
+
+    window.location.href = "?date=" + selected;
+
+    closeCalendar();
+}
+
+document.getElementById("openCalendarBtn").onclick = openCalendar;
+
+document.getElementById("attendanceDate").addEventListener("change", function() {
+    const date = this.value;
+    if (date) {
+        window.location.href = "?date=" + date;
+    }
+});
+</script>
+
+{% endblock %}

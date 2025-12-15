@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div style="display:flex; justify-content:center; align-items:center; flex-direction:column; margin-top:50px;">
+
+    <img src="{{ url_for('static', filename='images/' ~ (student.photo if student else 'default.png')) }}" 
+         alt="Student Photo"
+         style="width:180px; height:180px; border-radius:50%; border:5px solid #4CAF50; object-fit:cover; margin-bottom:20px; box-shadow:0 4px 10px rgba(0,0,0,0.2);">
+
+    <div class="w3-card w3-padding" style="width:400px; box-shadow:0 4px 12px rgba(0,0,0,0.2); border-radius:10px;">
+        {% if student %}
+            <h3 style="text-align:center; margin-bottom:15px;">Student Information</h3>
+            <table class="w3-table w3-bordered" style="width:100%; text-align:left;">
+                <tr>
+                    <th style="width:40%;">ID Number</th>
+                    <td>{{ student.idno }}</td>
+                </tr>
+                <tr>
+                    <th>Lastname</th>
+                    <td>{{ student.lastname }}</td>
+                </tr>
+                <tr>
+                    <th>Firstname</th>
+                    <td>{{ student.firstname }}</td>
+                </tr>
+                <tr>
+                    <th>Course</th>
+                    <td>{{ student.course }}</td>
+                </tr>
+                <tr>
+                    <th>Level</th>
+                    <td>{{ student.level }}</td>
+                </tr>
+                <tr>
+                    <th>Time In</th>
+                    <td>
+                        {% if student.time_in %}
+                            {{ student.time_in }}
+                        {% else %}
+                            Not yet present
+                        {% endif %}
+                    </td>
+                </tr>
+            </table>
+        {% else %}
+            <h2 style="text-align:center;">Student not found</h2>
+            <p style="text-align:center;">Please check the scanned QR code.</p>
+        {% endif %}
+    </div>
+
+    <a href="{{ url_for('index') }}" class="w3-button w3-blue" style="margin-top:25px; width:120px;">Back</a>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div style="margin:10px; padding:20px; display:flex; flex-direction:column; align-items:center; font-family: 'Times New Roman', serif;">
+
+    <div style="display:flex; justify-content:center; align-items:center; gap:40px;">
+
+        <div style="text-align:center;">
+            <video id="cameraPreview" autoplay
+                style="width:240px; height:240px; border-radius:50%; border:5px solid #999;
+                       object-fit:cover; transform: scaleX(-1); background:black;">
+            </video>
+            <div style="margin-top:10px; font-weight:bold;">Camera</div>
+        </div>
+
+        <div style="text-align:center;">
+            <img id="capturedImage"
+                 src="{% if student_to_edit and student_to_edit[6] %}{{ url_for('static', filename='images/' ~ student_to_edit[6]) }}{% endif %}"
+                 style="width:240px; height:240px; border-radius:50%; border:5px solid #4CAF50;
+                        object-fit:cover; background:#eee;">
+            <div style="margin-top:10px; font-weight:bold;">Captured Photo</div>
+        </div>
+    </div>
+
+    <div style="text-align:center; margin-top:20px;">
+        <button type="button" class="w3-button w3-green" onclick="capturePhoto()">Capture Photo</button>
+    </div>
+
+    <div class="w3-card w3-padding" style="width:450px; margin-top:20px;">
+        <form method="POST"
+              action="{% if student_to_edit %}{{ url_for('admin_student_management', student_id=student_to_edit[0]) }}{% else %}{{ url_for('admin_student_management') }}{% endif %}"
+              enctype="multipart/form-data">
+
+            {% if student_to_edit %}
+            <input type="hidden" name="student_id" value="{{ student_to_edit[0] }}">
+            {% endif %}
+
+            <label>ID Number</label>
+            <input class="w3-input w3-border" type="text" name="idno" required
+                   value="{% if student_to_edit %}{{ student_to_edit[1] }}{% endif %}">
+
+            <label>Lastname</label>
+            <input class="w3-input w3-border" type="text" name="lastname" required
+                   value="{% if student_to_edit %}{{ student_to_edit[2] }}{% endif %}">
+
+            <label>Firstname</label>
+            <input class="w3-input w3-border" type="text" name="firstname" required
+                   value="{% if student_to_edit %}{{ student_to_edit[3] }}{% endif %}">
+
+            <label>Course</label>
+            <select class="w3-select" name="course" required>
+                <option value="" disabled {% if not student_to_edit %}selected{% endif %}>Select Course</option>
+                {% set courses = [
+                    "BACHELOR OF SCIENCE IN INFORMATION TECHNOLOGY",
+                    "BACHELOR OF SCIENCE IN CRIMINOLOGY",
+                    "BACHELOR OF SCIENCE IN HOTEL AND RESTAURANT MANAGEMENT",
+                    "BACHELOR OF SCIENCE IN ACCOUNTANCY",
+                    "BACHELOR OF SCIENCE IN CIVIL ENGINEERING",
+                    "BACHELOR OF SCIENCE IN CUSTOMS ADMINISTRATION",
+                    "BACHELOR OF SCIENCE IN NURSING"
+                ] %}
+                {% for course in courses %}
+                <option value="{{ course }}" {% if student_to_edit and student_to_edit[4]==course %}selected{% endif %}>{{ course }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Level</label>
+            <select class="w3-select" name="level" required>
+                <option value="" disabled {% if not student_to_edit %}selected{% endif %}>Select Level</option>
+                {% set levels = ["FIRST YEAR", "SECOND YEAR", "THIRD YEAR", "FOURTH YEAR"] %}
+                {% for level in levels %}
+                <option value="{{ level }}" {% if student_to_edit and student_to_edit[5]==level %}selected{% endif %}>{{ level }}</option>
+                {% endfor %}
+            </select>
+
+            <div style="text-align:center; margin:15px 0;">
+                <h3>Student QR Code</h3>
+                <div id="qrcode" style="display:inline-block;"></div>
+            </div>
+
+            <input type="file" name="photo" id="photoFile" style="display:none;">
+
+            <div style="display:flex; justify-content:space-between; margin-top:15px;">
+                <a href="{{ url_for('admin_student_management') }}" class="w3-button w3-red" style="text-decoration:none;">Cancel</a>
+                <button type="submit" class="w3-button w3-green">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const idnoInput = document.querySelector('input[name="idno"]');
+const qrContainer = document.getElementById('qrcode');
+
+function generateQRCode() {
+    const value = idnoInput.value || "STUDENT-QR";
+    qrContainer.innerHTML = ""; // clear previous
+    new QRCode(qrContainer, {
+        text: value,
+        width: 200,
+        height: 200
+    });
+}
+
+generateQRCode();
+
+idnoInput.addEventListener('input', generateQRCode);
+</script>
+
+<canvas id="cameraCanvas" style="display:none;"></canvas>
+
+<script>
+const video = document.getElementById('cameraPreview');
+const canvas = document.getElementById('cameraCanvas');
+const capturedImage = document.getElementById('capturedImage');
+
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => { video.srcObject = stream; })
+.catch(err => { console.error("Camera Error: ", err); });
+
+function capturePhoto() {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const ctx = canvas.getContext('2d');
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, 0, 0);
+
+    canvas.toBlob(function(blob) {
+        const file = new File([blob], "student_photo.png", { type: "image/png" });
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(file);
+        document.getElementById('photoFile').files = dataTransfer.files;
+    }, "image/png");
+
+    capturedImage.src = canvas.toDataURL("image/png");
+}
+</script>
+
+{% endblock %}
